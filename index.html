@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Vocabulary Game B1-B2</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #f2f2f2;
+}
+
+.container {
+    background: white;
+    width: 500px;
+    margin: 40px auto;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    cursor: pointer;
+}
+
+input {
+    width: 90%;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+.timer {
+    font-size: 18px;
+    color: darkred;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>B1–B2 Vocabulary Game</h2>
+
+    <div class="timer">Time Left: <span id="time">12</span>s</div>
+
+    <h3 id="question"></h3>
+
+    <div id="gameArea"></div>
+
+    <p id="feedback"></p>
+    <p>Score: <span id="score">0</span></p>
+</div>
+
+<script>
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+const questions = [
+    {
+        type: "mcq",
+        word: "Jaywalking",
+        correct: "Crossing a road illegally",
+        options: [
+            "Crossing a road illegally",
+            "Walking on a bridge",
+            "Driving without license",
+            "Waiting at bus stop"
+        ]
+    },
+    {
+        type: "mcq",
+        word: "Credit card",
+        correct: "A card used to borrow money for payments",
+        options: [
+            "A loyalty card",
+            "A bank receipt",
+            "A card used to borrow money for payments",
+            "A transport ticket"
+        ]
+    },
+    {
+        type: "fill",
+        sentence: "He paid the hotel bill using a ______ card.",
+        answer: "credit"
+    },
+    {
+        type: "mcq",
+        word: "Court",
+        correct: "A place where legal cases are decided",
+        options: [
+            "A sports field",
+            "A school hall",
+            "A place where legal cases are decided",
+            "A shopping mall"
+        ]
+    },
+    {
+        type: "fill",
+        sentence: "The judge entered the ______ room.",
+        answer: "court"
+    },
+    {
+        type: "mcq",
+        word: "Pennies",
+        correct: "Very small coins of low value",
+        options: [
+            "Very small coins of low value",
+            "Large banknotes",
+            "Credit points",
+            "Foreign cards"
+        ]
+    },
+    {
+        type: "mcq",
+        word: "Representative",
+        correct: "Someone who speaks or acts for a group",
+        options: [
+            "A teacher assistant",
+            "A tourist guide",
+            "Someone who speaks or acts for a group",
+            "A shop owner"
+        ]
+    },
+    {
+        type: "fill",
+        sentence: "I received a monthly ______ for electricity.",
+        answer: "bill"
+    },
+    {
+        type: "mcq",
+        word: "Bill",
+        correct: "A document showing money you must pay",
+        options: [
+            "A free ticket",
+            "A type of coin",
+            "A document showing money you must pay",
+            "A bank card"
+        ]
+    },
+    {
+        type: "mcq",
+        word: "Fine",
+        correct: "Money you pay as punishment",
+        options: [
+            "A reward",
+            "Money you pay as punishment",
+            "A discount",
+            "A salary"
+        ]
+    },
+    {
+        type: "mcq",
+        word: "Loan",
+        correct: "Money borrowed from a bank",
+        options: [
+            "Free money",
+            "Money borrowed from a bank",
+            "A gift",
+            "A tax refund"
+        ]
+    },
+    {
+        type: "fill",
+        sentence: "She took a bank ______ to buy a car.",
+        answer: "loan"
+    },
+    {
+        type: "mcq",
+        word: "Receipt",
+        correct: "A paper showing proof of payment",
+        options: [
+            "A shopping list",
+            "A contract",
+            "A paper showing proof of payment",
+            "A ticket for transport"
+        ]
+    },
+    {
+        type: "mcq",
+        word: "Budget",
+        correct: "A plan for how to spend money",
+        options: [
+            "A bank account",
+            "A shopping mall",
+            "A plan for how to spend money",
+            "A salary slip"
+        ]
+    },
+    {
+        type: "fill",
+        sentence: "We need to ______ our spending carefully.",
+        answer: "budget"
+    }
+];
+
+// Randomize options order for MCQ
+questions.forEach(q => {
+    if (q.type === "mcq") {
+        q.options = shuffle(q.options);
+    }
+});
+
+let current = 0;
+let score = 0;
+let timer;
+let timeLeft = 12;
+
+function startTimer() {
+    timeLeft = 12;
+    document.getElementById("time").innerText = timeLeft;
+
+    timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("time").innerText = timeLeft;
+
+        if (timeLeft <= 0) {
+            clearInterval(timer);
+            nextQuestion();
+        }
+    }, 1000);
+}
+
+function loadQuestion() {
+    clearInterval(timer);
+    startTimer();
+
+    let q = questions[current];
+
+    document.getElementById("feedback").innerText = "";
+    let area = document.getElementById("gameArea");
+    area.innerHTML = "";
+
+    if (!q) {
+        document.getElementById("question").innerText = "Game Finished!";
+        document.getElementById("feedback").innerText = "Final Score: " + score;
+        clearInterval(timer);
+        return;
+    }
+
+    if (q.type === "mcq") {
+        document.getElementById("question").innerText = q.word;
+
+        q.options.forEach(opt => {
+            let btn = document.createElement("button");
+            btn.innerText = opt;
+
+            btn.onclick = () => {
+                if (opt === q.correct) {
+                    score++;
+                    document.getElementById("feedback").innerText = "Correct!";
+                } else {
+                    document.getElementById("feedback").innerText = "Wrong!";
+                }
+
+                document.getElementById("score").innerText = score;
+                nextQuestion();
+            };
+
+            area.appendChild(btn);
+        });
+    }
+
+    else if (q.type === "fill") {
+        document.getElementById("question").innerText = q.sentence;
+
+        let input = document.createElement("input");
+        input.placeholder = "Type your answer...";
+
+        let btn = document.createElement("button");
+        btn.innerText = "Submit";
+
+        btn.onclick = () => {
+            if (input.value.trim().toLowerCase() === q.answer.toLowerCase()) {
+                score++;
+                document.getElementById("feedback").innerText = "Correct!";
+            } else {
+                document.getElementById("feedback").innerText = "Wrong! Answer: " + q.answer;
+            }
+
+            document.getElementById("score").innerText = score;
+            nextQuestion();
+        };
+
+        area.appendChild(input);
+        area.appendChild(btn);
+    }
+}
+
+function nextQuestion() {
+    clearInterval(timer);
+    current++;
+    setTimeout(loadQuestion, 900);
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
